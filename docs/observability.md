@@ -13,4 +13,4 @@ Event history contains events with a matching delivery visible to the authentica
 
 Delivery details include attempt number, response status, sanitized error code and latency. Analytics counts deliveries created in the previous 1 to 30 days (default seven) and distinct events represented by those deliveries. Project and active monitor counts are current snapshots. Success rate is a 0 to 1 ratio of succeeded to succeeded plus failed deliveries; null means no terminal outcomes. Canceled and pending jobs are excluded. Historical ownership transfers do not grant either owner access to the other's delivery history.
 
-Manual replay and event-to-webhook activation are not available until authoritative registry synchronization is implemented. A new deployment has empty history until the pipeline is activated.
+Manual replay uses POST /api/v1/deliveries/:id/replay; see replay.md. Live delivery requires a deployed registry. A new deployment has empty history until the pipeline is activated.

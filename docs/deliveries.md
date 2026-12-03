@@ -1,6 +1,6 @@
 # Delivery pipeline
 
-The event router matches the exact chain, realm and event type against active projects, active monitors and enabled endpoints. The unique endpoint/event pair prevents duplicate automatic jobs. Jobs snapshot the owner, monitor version and endpoint revision. The migration cancels preexisting unfinished jobs because their original authorization snapshots cannot be established.
+The event router matches the exact chain, realm and event type against active projects, active monitors and enabled endpoints. The unique endpoint/event/replay key prevents duplicate automatic jobs; manual replays use a separate idempotency key and delivery ID. Jobs snapshot the owner, monitor version and endpoint revision. The migration cancels preexisting unfinished jobs because their original authorization snapshots cannot be established.
 
 PostgreSQL is the durable queue for the MVP. It uses row locks with SKIP LOCKED, 60-second processing leases and monotonically increasing attempt numbers. Redis remains available for future wakeups or rate limiting, but is not needed for queue correctness. This avoids two competing sources of delivery state.
 

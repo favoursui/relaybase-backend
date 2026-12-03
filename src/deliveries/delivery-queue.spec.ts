@@ -34,7 +34,7 @@ describe('Durable event routing and delivery queue', () => {
   it('routes matching events once and fences concurrent or expired attempts', async () => {
     expect(await db.$transaction((tx) => router.routeEvent(tx, eventId))).toBe(1);
     expect(await db.$transaction((tx) => router.routeEvent(tx, eventId))).toBe(0);
-    const delivery = await db.delivery.findUniqueOrThrow({ where: { endpointId_eventId: { endpointId, eventId } } });
+    const delivery = await db.delivery.findUniqueOrThrow({ where: { endpointId_eventId_replayKey: { endpointId, eventId, replayKey: 'automatic' } } });
     expect(delivery.ownerAddress).toBe('owner');
     expect(delivery.monitorVersion).toBe(1);
     const claims = await Promise.all([queue.claim(chainId), queue.claim(chainId)]);

@@ -88,7 +88,15 @@ export class GnoRpcService {
     return decodeBlock(this.config.getOrThrow<string>('GNO_CHAIN_ID'), height, block, results);
   }
 
-  private async request(method: string, params: Record<string, string>): Promise<unknown> {
+  async render(path: string, renderPath: string): Promise<string> {
+    const raw = await this.request('abci_query', {
+      path: 'vm/qrender', data: Buffer.from(path + ':' + renderPath, 'utf8').toString('base64'),
+      height: '0', prove: false,
+    });
+    return decodeRender(raw);
+  }
+
+  private async request(method: string, params: Record<string, string | boolean>): Promise<unknown> {
     const url = this.config.getOrThrow<string>('GNO_RPC_URL');
     const response = await fetch(url, {
       method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json' },
@@ -119,4 +127,15 @@ export class GnoRpcService {
     if (envelope.error != null || envelope.result == null) throw new Error('RPC returned an error or empty result');
     return envelope.result;
   }
+}
+
+export function decodeRender(raw: unknown): string {
+  const { response } = z.object({ response: z.object({ ResponseBase: z.object({
+    Error: z.unknown(), Data: z.string().max(16384),
+  }).passthrough() }) }).parse(raw);
+  if (response.ResponseBase.Error !== null) throw new Error('Registry query failed');
+  const encoded = response.ResponseBase.Data;
+  const bytes = Buffer.from(encoded, 'base64');
+  if (bytes.toString('base64') !== encoded) throw new Error('Invalid registry response encoding');
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
