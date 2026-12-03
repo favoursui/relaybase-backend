@@ -1,6 +1,7 @@
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ObservabilityModule } from './observability/observability.module';
+import { EndpointsModule } from './webhooks/endpoints.module';
 import { IndexerModule } from './indexer/indexer.module';
 import { ProjectsModule } from './projects/projects.module';
 import { AuthModule } from './auth/auth.module';
@@ -11,7 +12,7 @@ import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }), DatabaseModule, AuthModule, ProjectsModule, IndexerModule, ObservabilityModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
+  imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }), DatabaseModule, AuthModule, ProjectsModule, IndexerModule, ObservabilityModule, EndpointsModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

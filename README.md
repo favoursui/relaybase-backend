@@ -22,7 +22,7 @@ Use `npm run db:migrate -- --name descriptive_name` to create a migration in dev
 
 NestJS hosts the API. PostgreSQL will hold private application state and indexed events. Redis will support delivery queues. The Gno realm will be authoritative for public monitor configuration and ownership. Webhook secrets and endpoint URLs stay off chain.
 
-The database schema and Prisma connection are in place. Wallet authentication uses chain-bound Adena signatures and revocable sessions. Authenticated project and monitor read APIs are available. An opt-in block indexer captures Gno events. Webhook encryption, event routing and a leased delivery queue are implemented as internal services. Registry synchronization and activation of the delivery pipeline remain pending. Do not expose this development service as a production webhook API.
+The database schema and Prisma connection are in place. Wallet authentication uses chain-bound Adena signatures and revocable sessions. Authenticated project and monitor read APIs are available. An opt-in block indexer captures Gno events. Webhook encryption, event routing and a leased delivery queue are implemented as internal services. Registry projection, live verification, endpoint management and opt-in delivery scheduling are implemented. Actual activation requires the deployed realm and live integration tests. Do not expose this development service as a production webhook API.
 
 See [database design](docs/database.md) for model responsibilities and invariants.
 
@@ -35,5 +35,7 @@ See [blockchain indexing](docs/indexer.md) for configuration and limitations.
 See [delivery pipeline](docs/deliveries.md) for retry behavior and activation requirements.
 
 See [observability APIs](docs/observability.md) for dashboard event history, delivery logs and analytics.
+
+See [registry protocol](docs/registry.md) and [webhook endpoints](docs/webhook-endpoints.md) for activation and configuration.
 
 Related repositories: [Frontend](https://github.com/favoursui/relaybase) and [Contracts](https://github.com/favoursui/relaybase-contracts).
