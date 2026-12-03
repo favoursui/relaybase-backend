@@ -1,0 +1,24 @@
+# Deployment on Railway
+
+Deploy the GitHub backend repository as a new persistent service using its Dockerfile. Railway's legacy railway.toml / railway.json configuration is deprecated and new services cannot opt into it. Configure the service in its dashboard; see https://docs.railway.com/config-as-code and https://docs.railway.com/deployments/pre-deploy-command.
+
+1. Provision PostgreSQL in the same Railway project and connect DATABASE_URL using the private database reference.
+2. Set NODE_ENV=production, GNO_CHAIN_ID to the verified network ID, AUTH_ORIGIN and CORS_ORIGINS to the frontend HTTPS origin. Railway provides PORT. Keep API_DOCS_ENABLED=false.
+3. Set the pre-deploy command to npm run db:deploy and the healthcheck path to /api/v1/health/ready. Use the Dockerfile default start command and one replica initially. Keep INDEXER_ENABLED=false and DELIVERY_ENABLED=false.
+4. Generate WEBHOOK_ENCRYPTION_KEY using the command in .env.example and store it as a secret variable. Never expose it to the frontend.
+5. After deploying and testing the realm, set GNO_RPC_URL, REGISTRY_PATH and INDEXER_START_HEIGHT to the actual network values. Start indexing from at or before registry deployment using a fresh cursor. Verify projections and event ingestion before activating delivery.
+6. Configure infrastructure egress restrictions against private and metadata IPs and edge rate limits. Verify actual delivery to a controlled HTTPS receiver before enabling DELIVERY_ENABLED for public use.
+
+Redis is optional for the current PostgreSQL queue. Persistent jobs are stored in PostgreSQL, not container storage. The image runs as the unprivileged node user. The Prisma CLI is included for migrations. The build falls back to npm install until a reviewed dependency lockfile is committed; builds are not fully reproducible yet.
+
+## Smoke tests
+
+- Verify health and readiness.
+- Verify Adena login using a real supported extension.
+- Register a project and monitor in the deployed realm, wait for projection, then configure a public HTTPS endpoint.
+- Emit a matching event, verify the signature and payload at the receiver, and confirm delivery logs.
+- Force a retryable failure and confirm retry timing, then replay using an idempotency key.
+- Verify a different wallet and a scoped API key cannot change the endpoint.
+- Test worker termination, recovery and network failure before public activation.
+
+No Railway service has been created by this change. The Docker build is checked by CI; real service configuration, secrets, registry deployment and live smoke tests remain operator tasks.

@@ -33,6 +33,7 @@ model Project {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   monitors     Monitor[]
+  apiKeys      ProjectApiKey[]
 
   @@unique([chainId, registryPath, onchainId])
   @@index([ownerAddress, active])
@@ -88,6 +89,7 @@ model ChainEvent {
 model ChainCursor {
   chainId             String   @id
   lastProcessedHeight BigInt
+  registryPath        String?
   updatedAt           DateTime @updatedAt
 }
 
@@ -98,6 +100,10 @@ model Delivery {
   eventId        String
   event          ChainEvent        @relation(fields: [eventId], references: [id], onDelete: Restrict)
   monitorVersion Int
+  replayKey String @default("automatic")
+  replayOfId String?
+  ownerAddress String
+  endpointUpdatedAt DateTime
   status         DeliveryStatus    @default(PENDING)
   attemptCount   Int               @default(0)
   nextAttemptAt  DateTime          @default(now())
@@ -107,7 +113,7 @@ model Delivery {
   updatedAt      DateTime          @updatedAt
   attempts       DeliveryAttempt[]
 
-  @@unique([endpointId, eventId])
+  @@unique([endpointId, eventId, replayKey])
   @@index([status, nextAttemptAt])
   @@index([status, leaseUntil])
   @@index([endpointId, createdAt])
@@ -148,4 +154,19 @@ model AuthSession {
   createdAt DateTime @default(now())
 
   @@index([expiresAt])
+}
+
+model ProjectApiKey {
+  id           String   @id @default(uuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  ownerAddress String
+  name         String
+  prefix       String
+  tokenHash    String   @unique
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([projectId, revokedAt])
 }
