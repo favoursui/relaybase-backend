@@ -127,3 +127,25 @@ model DeliveryAttempt {
 
   @@unique([deliveryId, number])
 }
+
+model AuthChallenge {
+  id        String    @id @default(uuid())
+  address   String
+  chainId   String
+  message   String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
+model AuthSession {
+  tokenHash String   @id
+  address   String
+  chainId   String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
