@@ -38,13 +38,17 @@ export class RegistryService {
     await tx.monitor.update({ where: { id: existing.id }, data: fields });
   }
 
-  async verify(check: RegistryCheck): Promise<boolean> {
+  async readMonitor(check: Pick<RegistryCheck, 'chainId' | 'registryPath' | 'projectOnchainId' | 'monitorOnchainId'>) {
     if (check.chainId !== this.config.getOrThrow<string>('GNO_CHAIN_ID')
-      || check.registryPath !== this.config.getOrThrow<string>('REGISTRY_PATH')) return false;
+      || check.registryPath !== this.config.getOrThrow<string>('REGISTRY_PATH')) return null;
     const project = registryId.parse(check.projectOnchainId);
     const monitor = registryId.parse(check.monitorOnchainId);
-    await this.rpc.latestHeight(); // validates configured node chain before state query
-    const state = parseMonitorSnapshot(await this.rpc.render(check.registryPath, 'api/monitor/' + project + '/' + monitor));
+    await this.rpc.latestHeight();
+    return parseMonitorSnapshot(await this.rpc.render(check.registryPath, 'api/monitor/' + project + '/' + monitor));
+  }
+
+  async verify(check: RegistryCheck): Promise<boolean> {
+    const state = await this.readMonitor(check);
     return state !== null && state.owner === check.ownerAddress && state.version === check.monitorVersion
       && state.realmPath === check.realmPath && state.eventType === check.eventType && state.status === 'ACTIVE' && state.active;
   }

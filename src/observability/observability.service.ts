@@ -9,7 +9,7 @@ const eventSelect = {
   realmPath: true, eventType: true, attributes: true, observedAt: true,
 } satisfies Prisma.ChainEventSelect;
 const deliverySelect = {
-  id: true, eventId: true, endpointId: true, monitorVersion: true,
+  id: true, eventId: true, endpointId: true, monitorVersion: true, replayOfId: true,
   status: true, attemptCount: true, nextAttemptAt: true, completedAt: true,
   createdAt: true, updatedAt: true,
   endpoint: { select: { monitorId: true } },
