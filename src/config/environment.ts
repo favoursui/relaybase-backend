@@ -21,8 +21,19 @@ const schema = z.object({
       return ['http:', 'https:'].includes(url.protocol) && url.origin === value;
     } catch { return false; }
   }, 'Use an explicit application origin'),
+  GNO_RPC_URL: z.string().url().refine((value) => {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash;
+  }, 'Use an HTTP RPC endpoint without credentials').optional(),
+  INDEXER_ENABLED: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  INDEXER_START_HEIGHT: z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),
+  INDEXER_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(10),
+  INDEXER_POLL_MS: z.coerce.number().int().min(1000).max(120000).default(3000),
   REDIS_URL: z.string().url().optional(),
 }).superRefine((config, context) => {
+  if (config.INDEXER_ENABLED && (!config.GNO_RPC_URL || !config.INDEXER_START_HEIGHT || config.GNO_CHAIN_ID === 'dev')) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Indexer requires GNO_RPC_URL, INDEXER_START_HEIGHT and a real GNO_CHAIN_ID' });
+  }
   if (config.NODE_ENV === 'production' && (config.GNO_CHAIN_ID === 'dev' || !config.AUTH_ORIGIN.startsWith('https://'))) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Production requires GNO_CHAIN_ID and an HTTPS AUTH_ORIGIN' });
   }
