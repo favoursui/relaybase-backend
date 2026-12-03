@@ -38,4 +38,6 @@ See [observability APIs](docs/observability.md) for dashboard event history, del
 
 See [registry protocol](docs/registry.md) and [webhook endpoints](docs/webhook-endpoints.md) for activation and configuration.
 
+See [delivery replay](docs/replay.md) for idempotent manual redelivery.
+
 Related repositories: [Frontend](https://github.com/favoursui/relaybase) and [Contracts](https://github.com/favoursui/relaybase-contracts).

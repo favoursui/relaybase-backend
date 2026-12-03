@@ -99,6 +99,8 @@ model Delivery {
   eventId        String
   event          ChainEvent        @relation(fields: [eventId], references: [id], onDelete: Restrict)
   monitorVersion Int
+  replayKey String @default("automatic")
+  replayOfId String?
   ownerAddress String
   endpointUpdatedAt DateTime
   status         DeliveryStatus    @default(PENDING)
@@ -110,7 +112,7 @@ model Delivery {
   updatedAt      DateTime          @updatedAt
   attempts       DeliveryAttempt[]
 
-  @@unique([endpointId, eventId])
+  @@unique([endpointId, eventId, replayKey])
   @@index([status, nextAttemptAt])
   @@index([status, leaseUntil])
   @@index([endpointId, createdAt])
