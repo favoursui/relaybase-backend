@@ -1,7 +1,29 @@
 # Relaybase Backend
 
-Event ingestion and webhook delivery infrastructure for Gno.land.
+Reliable event ingestion and webhook delivery infrastructure for Gno.land.
+
+## Local development
+
+Requires Node.js 22, npm and Docker.
+
+1. Copy `.env.example` to `.env`.
+2. Run `docker compose up -d`.
+3. Run `npm install`.
+4. Run `npm run db:deploy` to apply the checked-in migrations.
+5. Run `npm run start:dev`.
+
+The API listens at http://localhost:3001/api/v1/health.
+
+Run `npm run build` and `npm test` before opening a pull request. Tests require a migrated PostgreSQL database. Use a dedicated test database, not production. Export DATABASE_URL or provide it in .env for local tests.
+
+Use `npm run db:migrate -- --name descriptive_name` to create a migration in development. Use `npm run db:deploy` for deployed environments. The `/api/v1/health/ready` endpoint checks PostgreSQL connectivity.
+
+## Architecture
+
+NestJS hosts the API. PostgreSQL will hold private application state and indexed events. Redis will support delivery queues. The Gno realm will be authoritative for public monitor configuration and ownership. Webhook secrets and endpoint URLs stay off chain.
+
+The database schema and Prisma connection are in place. Wallet authentication, registry synchronization, encryption, event ingestion and delivery workers remain subsequent milestones. Do not expose this development service as a production webhook API.
+
+See [database design](docs/database.md) for model responsibilities and invariants.
 
 Related repositories: [Frontend](https://github.com/favoursui/relaybase) and [Contracts](https://github.com/favoursui/relaybase-contracts).
-
-Development is in progress.
