@@ -34,4 +34,6 @@ See [blockchain indexing](docs/indexer.md) for configuration and limitations.
 
 See [delivery pipeline](docs/deliveries.md) for retry behavior and activation requirements.
 
+See [observability APIs](docs/observability.md) for dashboard event history, delivery logs and analytics.
+
 Related repositories: [Frontend](https://github.com/favoursui/relaybase) and [Contracts](https://github.com/favoursui/relaybase-contracts).
