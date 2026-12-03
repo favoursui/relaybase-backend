@@ -29,6 +29,10 @@ const schema = z.object({
   INDEXER_START_HEIGHT: z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),
   INDEXER_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(10),
   INDEXER_POLL_MS: z.coerce.number().int().min(1000).max(120000).default(3000),
+  WEBHOOK_ENCRYPTION_KEY: z.string().regex(/^[A-Za-z0-9_-]{43}$/).refine((value) => {
+    const bytes = Buffer.from(value, 'base64url');
+    return bytes.length === 32 && bytes.toString('base64url') === value;
+  }, 'Use a canonical 32-byte base64url key').optional(),
   REDIS_URL: z.string().url().optional(),
 }).superRefine((config, context) => {
   if (config.INDEXER_ENABLED && (!config.GNO_RPC_URL || !config.INDEXER_START_HEIGHT || config.GNO_CHAIN_ID === 'dev')) {
