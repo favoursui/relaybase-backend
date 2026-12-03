@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  API_DOCS_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   CORS_ORIGINS: z.string().default('http://localhost:3000').transform((value) =>
     value.split(',').map((origin) => origin.trim()).filter(Boolean),
