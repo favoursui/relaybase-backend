@@ -13,7 +13,7 @@ const schema = z.object({
       return false;
     }
   }), 'Provide valid HTTP origins without paths or wildcards'),
-  DATABASE_URL: z.string().url().optional(),
+  DATABASE_URL: z.string().url().refine((value) => /^(postgresql|postgres):\/\//.test(value), 'Use a PostgreSQL connection URL'),
   REDIS_URL: z.string().url().optional(),
 });
 
