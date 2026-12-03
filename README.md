@@ -20,7 +20,7 @@ Use `npm run db:migrate -- --name descriptive_name` to create a migration in dev
 
 ## Architecture
 
-NestJS hosts the API. PostgreSQL will hold private application state and indexed events. Redis will support delivery queues. The Gno realm will be authoritative for public monitor configuration and ownership. Webhook secrets and endpoint URLs stay off chain.
+NestJS hosts the API. PostgreSQL holds private application state, indexed events and the durable delivery queue. Redis is optional for future scheduling. The Gno realm will be authoritative for public monitor configuration and ownership. Webhook secrets and endpoint URLs stay off chain.
 
 The database schema and Prisma connection are in place. Wallet authentication uses chain-bound Adena signatures and revocable sessions. Authenticated project and monitor read APIs are available. An opt-in block indexer captures Gno events. Webhook encryption, event routing and a leased delivery queue are implemented as internal services. Registry projection, live verification, endpoint management and opt-in delivery scheduling are implemented. Actual activation requires the deployed realm and live integration tests. Do not expose this development service as a production webhook API.
 
@@ -39,5 +39,11 @@ See [observability APIs](docs/observability.md) for dashboard event history, del
 See [registry protocol](docs/registry.md) and [webhook endpoints](docs/webhook-endpoints.md) for activation and configuration.
 
 See [delivery replay](docs/replay.md) for idempotent manual redelivery.
+
+See [API keys](docs/api-keys.md) for scoped machine access.
+
+Set API_DOCS_ENABLED=true in local development to access Swagger at /docs and the OpenAPI document at /docs/openapi.json. Documentation is disabled in production.
+
+See [Railway deployment](docs/deployment.md) for deployment settings and the live smoke test checklist.
 
 Related repositories: [Frontend](https://github.com/favoursui/relaybase) and [Contracts](https://github.com/favoursui/relaybase-contracts).
