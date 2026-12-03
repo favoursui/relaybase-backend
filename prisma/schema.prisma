@@ -98,6 +98,8 @@ model Delivery {
   eventId        String
   event          ChainEvent        @relation(fields: [eventId], references: [id], onDelete: Restrict)
   monitorVersion Int
+  ownerAddress String
+  endpointUpdatedAt DateTime
   status         DeliveryStatus    @default(PENDING)
   attemptCount   Int               @default(0)
   nextAttemptAt  DateTime          @default(now())

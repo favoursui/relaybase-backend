@@ -22,7 +22,7 @@ Use `npm run db:migrate -- --name descriptive_name` to create a migration in dev
 
 NestJS hosts the API. PostgreSQL will hold private application state and indexed events. Redis will support delivery queues. The Gno realm will be authoritative for public monitor configuration and ownership. Webhook secrets and endpoint URLs stay off chain.
 
-The database schema and Prisma connection are in place. Wallet authentication uses chain-bound Adena signatures and revocable sessions. Authenticated project and monitor read APIs are available. An opt-in block indexer captures Gno events. Registry synchronization, encryption, event routing and delivery workers remain subsequent milestones. Do not expose this development service as a production webhook API.
+The database schema and Prisma connection are in place. Wallet authentication uses chain-bound Adena signatures and revocable sessions. Authenticated project and monitor read APIs are available. An opt-in block indexer captures Gno events. Webhook encryption, event routing and a leased delivery queue are implemented as internal services. Registry synchronization and activation of the delivery pipeline remain pending. Do not expose this development service as a production webhook API.
 
 See [database design](docs/database.md) for model responsibilities and invariants.
 
@@ -31,5 +31,7 @@ See [authentication](docs/authentication.md) for the wallet login API.
 See [projects and monitors](docs/projects.md) for projection APIs.
 
 See [blockchain indexing](docs/indexer.md) for configuration and limitations.
+
+See [delivery pipeline](docs/deliveries.md) for retry behavior and activation requirements.
 
 Related repositories: [Frontend](https://github.com/favoursui/relaybase) and [Contracts](https://github.com/favoursui/relaybase-contracts).
