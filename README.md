@@ -40,4 +40,6 @@ See [registry protocol](docs/registry.md) and [webhook endpoints](docs/webhook-e
 
 See [delivery replay](docs/replay.md) for idempotent manual redelivery.
 
+See [API keys](docs/api-keys.md) for scoped machine access.
+
 Related repositories: [Frontend](https://github.com/favoursui/relaybase) and [Contracts](https://github.com/favoursui/relaybase-contracts).
