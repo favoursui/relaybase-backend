@@ -88,6 +88,7 @@ model ChainEvent {
 model ChainCursor {
   chainId             String   @id
   lastProcessedHeight BigInt
+  registryPath        String?
   updatedAt           DateTime @updatedAt
 }
 

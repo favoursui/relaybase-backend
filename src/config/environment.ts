@@ -25,6 +25,9 @@ const schema = z.object({
     const url = new URL(value);
     return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && !url.search && !url.hash;
   }, 'Use an HTTP RPC endpoint without credentials').optional(),
+  REGISTRY_PATH: z.string().max(200).regex(/^gno\.land\/r\/[a-z0-9_]+(?:\/[a-z0-9_]+)+$/).optional(),
+  DELIVERY_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  DELIVERY_POLL_MS: z.coerce.number().int().min(500).max(60000).default(2000),
   INDEXER_ENABLED: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   INDEXER_START_HEIGHT: z.string().regex(/^[1-9][0-9]{0,17}$/).optional(),
   INDEXER_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(10),
@@ -37,6 +40,9 @@ const schema = z.object({
 }).superRefine((config, context) => {
   if (config.INDEXER_ENABLED && (!config.GNO_RPC_URL || !config.INDEXER_START_HEIGHT || config.GNO_CHAIN_ID === 'dev')) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Indexer requires GNO_RPC_URL, INDEXER_START_HEIGHT and a real GNO_CHAIN_ID' });
+  }
+  if (config.DELIVERY_ENABLED && (!config.INDEXER_ENABLED || !config.REGISTRY_PATH || !config.WEBHOOK_ENCRYPTION_KEY)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Delivery requires registry indexing and a webhook encryption key' });
   }
   if (config.NODE_ENV === 'production' && (config.GNO_CHAIN_ID === 'dev' || !config.AUTH_ORIGIN.startsWith('https://'))) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Production requires GNO_CHAIN_ID and an HTTPS AUTH_ORIGIN' });

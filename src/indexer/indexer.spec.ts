@@ -1,6 +1,8 @@
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../database/prisma.service';
 import { GnoRpcService } from '../blockchain/gno-rpc.service';
+import { RegistryService } from '../registry/registry.service';
+import { EventRouterService } from '../deliveries/event-router.service';
 import { IndexerService } from './indexer.service';
 
 describe('Indexer cursor', () => {
@@ -15,9 +17,9 @@ describe('Indexer cursor', () => {
     };
     const event = { chainId, txHash: 'ABC', eventIndex: 0, blockHeight: 7n, realmPath: 'gno.land/r/demo/token', eventType: 'Transfer', attributes: [] };
     const rpc = { latestHeight: jest.fn().mockResolvedValue(8n), eventsAt: jest.fn().mockResolvedValueOnce([event]).mockResolvedValueOnce([]) };
-    await new IndexerService(db as unknown as PrismaService, config, rpc as unknown as GnoRpcService).runBatch();
-    expect(updateMany).toHaveBeenNthCalledWith(1, { where: { chainId, lastProcessedHeight: 6n }, data: { lastProcessedHeight: 7n } });
-    expect(updateMany).toHaveBeenNthCalledWith(2, { where: { chainId, lastProcessedHeight: 7n }, data: { lastProcessedHeight: 8n } });
+    await new IndexerService(db as unknown as PrismaService, config, rpc as unknown as GnoRpcService, {} as RegistryService, {} as EventRouterService).runBatch();
+    expect(updateMany).toHaveBeenNthCalledWith(1, { where: { chainId, lastProcessedHeight: 6n, registryPath: null }, data: { lastProcessedHeight: 7n } });
+    expect(updateMany).toHaveBeenNthCalledWith(2, { where: { chainId, lastProcessedHeight: 7n, registryPath: null }, data: { lastProcessedHeight: 8n } });
     expect(createMany).toHaveBeenCalledWith({ data: [event], skipDuplicates: true });
     expect(db.$transaction).toHaveBeenCalledTimes(2);
   });
@@ -25,7 +27,7 @@ describe('Indexer cursor', () => {
   it('does not advance the cursor when RPC fails', async () => {
     const db = { chainCursor: { upsert: jest.fn().mockResolvedValue({ lastProcessedHeight: 6n }) }, $transaction: jest.fn() };
     const rpc = { latestHeight: jest.fn().mockResolvedValue(7n), eventsAt: jest.fn().mockRejectedValue(new Error('RPC unavailable')) };
-    await expect(new IndexerService(db as unknown as PrismaService, config, rpc as unknown as GnoRpcService).runBatch()).rejects.toThrow('RPC unavailable');
+    await expect(new IndexerService(db as unknown as PrismaService, config, rpc as unknown as GnoRpcService, {} as RegistryService, {} as EventRouterService).runBatch()).rejects.toThrow('RPC unavailable');
     expect(db.$transaction).not.toHaveBeenCalled();
   });
 });
