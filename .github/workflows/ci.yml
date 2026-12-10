@@ -29,24 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
-      - name: Publish resolved dependency lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-lockfile
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Review resolved dependency tree
-        run: |
-          echo RELAYBASE_LOCKFILE_BEGIN
-          cat package-lock.json
-          echo RELAYBASE_LOCKFILE_END
+      - run: npm ci --no-audit --no-fund
       - run: npm run db:validate
       - run: npm run db:deploy
       - run: npm run typecheck
