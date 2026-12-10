@@ -10,4 +10,6 @@ Before sending, the worker requires an authoritative registry verifier, rechecks
 
 ## Integration status
 
-These services are not scheduled and are not called by the live indexer yet. The registry contract and authoritative projection/verification adapter must be implemented before activation. Do not pass an unconditional success verifier in production. The eventual integration must route only after applying registry changes in chain order and commit the corresponding events, delivery records and processing cursor atomically. Existing ingested history is not automatically replayed.
+The indexer invokes event routing after applying registry changes in chain order. Registry projection, delivery job creation and cursor advancement share a database transaction. The delivery runner is opt-in through DELIVERY_ENABLED and uses the live registry verifier. Existing ingested history is not automatically replayed.
+
+The pipeline integration test exercises registry projection, endpoint configuration, event routing, retry, replay and analytics against PostgreSQL with controlled RPC and transport responses. This is not a live network test; verify the deployed realm and a real HTTPS receiver before public activation.
