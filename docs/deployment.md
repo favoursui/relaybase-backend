@@ -9,7 +9,7 @@ Deploy the GitHub backend repository as a new persistent service using its Docke
 5. After deploying and testing the realm, set GNO_RPC_URL, REGISTRY_PATH and INDEXER_START_HEIGHT to the actual network values. Start indexing from at or before registry deployment using a fresh cursor. Verify projections and event ingestion before activating delivery.
 6. Configure infrastructure egress restrictions against private and metadata IPs and edge rate limits. Verify actual delivery to a controlled HTTPS receiver before enabling DELIVERY_ENABLED for public use.
 
-Redis is optional for the current PostgreSQL queue. Persistent jobs are stored in PostgreSQL, not container storage. The image runs as the unprivileged node user. The Prisma CLI is included for migrations. The build falls back to npm install until a reviewed dependency lockfile is committed; builds are not fully reproducible yet.
+Redis is optional for the current PostgreSQL queue. Persistent jobs are stored in PostgreSQL, not container storage. The image runs as the unprivileged node user. The Prisma CLI is included for migrations. The resolved dependency lockfile is committed; CI and Docker use npm ci. Shutdown stops the indexer, delivery runner and authentication maintenance before closing the database connection.
 
 ## Smoke tests
 
@@ -17,7 +17,7 @@ Redis is optional for the current PostgreSQL queue. Persistent jobs are stored i
 - Verify Adena login using a real supported extension.
 - Register a project and monitor in the deployed realm, wait for projection, then configure a public HTTPS endpoint.
 - Emit a matching event, verify the signature and payload at the receiver, and confirm delivery logs.
-- Force a retryable failure and confirm retry timing, then replay using an idempotency key.
+- Use the [verified receiver example](../examples/webhook/README.md) with FAIL_FIRST=true to force a retryable failure and confirm retry timing, then replay using an idempotency key.
 - Verify a different wallet and a scoped API key cannot change the endpoint.
 - Test worker termination, recovery and network failure before public activation.
 

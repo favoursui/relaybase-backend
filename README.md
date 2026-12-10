@@ -8,7 +8,7 @@ Requires Node.js 22, npm and Docker.
 
 1. Copy `.env.example` to `.env`.
 2. Run `docker compose up -d`.
-3. Run `npm install`.
+3. Run `npm ci`.
 4. Run `npm run db:deploy` to apply the checked-in migrations.
 5. Run `npm run start:dev`.
 

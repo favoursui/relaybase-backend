@@ -1,10 +1,10 @@
-import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap, BeforeApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { RegistryService } from '../registry/registry.service';
 import { DeliveryWorkerService } from './delivery-worker.service';
 
 @Injectable()
-export class DeliveryRunnerService implements OnApplicationBootstrap, OnModuleDestroy {
+export class DeliveryRunnerService implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly logger = new Logger(DeliveryRunnerService.name);
   private timer?: ReturnType<typeof setTimeout>;
   private running?: Promise<void>;
@@ -16,7 +16,7 @@ export class DeliveryRunnerService implements OnApplicationBootstrap, OnModuleDe
     if (this.config.get<boolean>('DELIVERY_ENABLED')) this.schedule(0);
   }
 
-  async onModuleDestroy() {
+  async beforeApplicationShutdown() {
     this.stopping = true;
     clearTimeout(this.timer);
     await this.running;
