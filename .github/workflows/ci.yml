@@ -52,6 +52,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - run: node --test examples/webhook/verify.test.mjs
   docker:
     runs-on: ubuntu-latest
     steps:

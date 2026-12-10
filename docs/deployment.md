@@ -17,7 +17,7 @@ Redis is optional for the current PostgreSQL queue. Persistent jobs are stored i
 - Verify Adena login using a real supported extension.
 - Register a project and monitor in the deployed realm, wait for projection, then configure a public HTTPS endpoint.
 - Emit a matching event, verify the signature and payload at the receiver, and confirm delivery logs.
-- Force a retryable failure and confirm retry timing, then replay using an idempotency key.
+- Use the [verified receiver example](../examples/webhook/README.md) with FAIL_FIRST=true to force a retryable failure and confirm retry timing, then replay using an idempotency key.
 - Verify a different wallet and a scoped API key cannot change the endpoint.
 - Test worker termination, recovery and network failure before public activation.
 
