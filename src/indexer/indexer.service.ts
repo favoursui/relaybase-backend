@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap, BeforeApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GnoRpcService } from '../blockchain/gno-rpc.service';
 import { RegistryService } from '../registry/registry.service';
@@ -6,7 +6,7 @@ import { EventRouterService } from '../deliveries/event-router.service';
 import { PrismaService } from '../database/prisma.service';
 
 @Injectable()
-export class IndexerService implements OnApplicationBootstrap, OnApplicationShutdown {
+export class IndexerService implements OnApplicationBootstrap, BeforeApplicationShutdown {
   private readonly logger = new Logger(IndexerService.name);
   private timer?: ReturnType<typeof setTimeout>;
   private running?: Promise<void>;
@@ -18,7 +18,7 @@ export class IndexerService implements OnApplicationBootstrap, OnApplicationShut
     if (this.config.get<boolean>('INDEXER_ENABLED')) this.schedule(0);
   }
 
-  async onApplicationShutdown() {
+  async beforeApplicationShutdown() {
     this.stopping = true;
     clearTimeout(this.timer);
     await this.running;

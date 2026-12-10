@@ -9,7 +9,7 @@ Deploy the GitHub backend repository as a new persistent service using its Docke
 5. After deploying and testing the realm, set GNO_RPC_URL, REGISTRY_PATH and INDEXER_START_HEIGHT to the actual network values. Start indexing from at or before registry deployment using a fresh cursor. Verify projections and event ingestion before activating delivery.
 6. Configure infrastructure egress restrictions against private and metadata IPs and edge rate limits. Verify actual delivery to a controlled HTTPS receiver before enabling DELIVERY_ENABLED for public use.
 
-Redis is optional for the current PostgreSQL queue. Persistent jobs are stored in PostgreSQL, not container storage. The image runs as the unprivileged node user. The Prisma CLI is included for migrations. The build falls back to npm install until a reviewed dependency lockfile is committed; builds are not fully reproducible yet.
+Redis is optional for the current PostgreSQL queue. Persistent jobs are stored in PostgreSQL, not container storage. The image runs as the unprivileged node user. The Prisma CLI is included for migrations. The build falls back to npm install until a reviewed dependency lockfile is committed; builds are not fully reproducible yet. CI publishes the resolved package-lock.json as the npm-lockfile artifact for review and a separate commit. Once committed, both CI and Docker use npm ci. Shutdown stops the indexer, delivery runner and authentication maintenance before closing the database connection.
 
 ## Smoke tests
 
