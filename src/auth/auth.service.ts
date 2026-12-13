@@ -21,7 +21,7 @@ export class AuthService {
       'Origin: ' + origin, 'Chain: ' + chainId, 'Wallet: ' + address,
       'Challenge: ' + id, 'Nonce: ' + randomBytes(32).toString('hex'),
       'Expires: ' + expiresAt.toISOString(),
-    ].join('\n');
+    ].join(' | ');
     await this.db.authChallenge.create({ data: { id, address, chainId, message, expiresAt } });
     return { challengeId: id, chainId, message, expiresAt };
   }
@@ -31,7 +31,7 @@ export class AuthService {
     const invalid = () => new UnauthorizedException('Invalid or expired wallet proof');
     if (!challenge || challenge.usedAt || challenge.expiresAt <= new Date()
       || challenge.chainId !== this.config.getOrThrow<string>('GNO_CHAIN_ID')
-      || !verifyWalletProof(challenge.chainId, challenge.address, challenge.message, publicKey, signature)) throw invalid();
+      || !verifyWalletProof(challenge.chainId, challenge.address, this.config.getOrThrow<string>('AUTH_ORIGIN'), challenge.message, publicKey, signature)) throw invalid();
     const token = randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + 60 * 60_000);
     await this.db.$transaction(async (tx) => {

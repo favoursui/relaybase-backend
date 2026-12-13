@@ -9,7 +9,7 @@ export function fixture() {
   const address = addressFromPublicKey(key);
   return {
     address, publicKey: key.toString('base64'),
-    sign: (chain: string, message: string) => sign('sha256', signBytes(chain, address, message), {
+    sign: (chain: string, message: string, origin: string) => sign('sha256', signBytes(chain, address, origin, message), {
       key: privateKey, dsaEncoding: 'ieee-p1363',
     }).toString('base64'),
   };

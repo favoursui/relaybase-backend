@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../app.module';
@@ -31,7 +32,7 @@ describe('Wallet authentication', () => {
     const http = request(app.getHttpServer());
     await http.get('/api/v1/auth/me').expect(401);
     const { body: challenge } = await http.post('/api/v1/auth/challenge').send({ address: wallet.address }).expect(201);
-    const proof = { challengeId: challenge.challengeId, publicKey: wallet.publicKey, signature: wallet.sign(challenge.chainId, challenge.message) };
+    const proof = { challengeId: challenge.challengeId, publicKey: wallet.publicKey, signature: wallet.sign(challenge.chainId, challenge.message, app.get(ConfigService).getOrThrow<string>('AUTH_ORIGIN')) };
     const results = await Promise.all([http.post('/api/v1/auth/verify').send(proof), http.post('/api/v1/auth/verify').send(proof)]);
     expect(results.map((result) => result.status).sort()).toEqual([200, 401]);
     const token = results.find((result) => result.status === 200)!.body.accessToken;

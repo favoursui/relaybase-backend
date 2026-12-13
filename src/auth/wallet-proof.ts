@@ -16,18 +16,20 @@ export function addressFromPublicKey(compressed: Buffer): string {
 
 // Adena SignArbitrary uses a chain-bound ADR-036-style Amino document.
 // Construct it entirely from server-owned values in canonical key order.
-export function signBytes(chainId: string, address: string, message: string): Buffer {
-  return Buffer.from(JSON.stringify({
+export function signBytes(chainId: string, address: string, origin: string, message: string): Buffer {
+  const doc = JSON.stringify({
     account_number: '0',
     chain_id: chainId,
     fee: { amount: [], gas: '0' },
     memo: '',
-    msgs: [{ type: 'sign/MsgSignData', value: { data: Buffer.from(message, 'utf8').toString('base64'), signer: address } }],
+    msgs: [{ type: 'sign/MsgSignData', value: { data: message, origin, purpose: 'auth/SignIn', signer: address } }],
     sequence: '0',
-  }), 'utf8');
+  });
+  // tm2 uses Go JSON's HTML escaping when serializing the sign document.
+  return Buffer.from(doc.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026'), 'utf8');
 }
 
-export function verifyWalletProof(chainId: string, address: string, message: string, publicKey: string, signature: string): boolean {
+export function verifyWalletProof(chainId: string, address: string, origin: string, message: string, publicKey: string, signature: string): boolean {
   try {
     const compressed = Buffer.from(publicKey, 'base64');
     const raw = Buffer.from(signature, 'base64');
@@ -39,6 +41,6 @@ export function verifyWalletProof(chainId: string, address: string, message: str
       key: { kty: 'EC', crv: 'secp256k1', x: uncompressed.subarray(1, 33).toString('base64url'), y: uncompressed.subarray(33).toString('base64url') },
       format: 'jwk',
     });
-    return verify('sha256', signBytes(chainId, address, message), { key, dsaEncoding: 'ieee-p1363' }, raw);
+    return verify('sha256', signBytes(chainId, address, origin, message), { key, dsaEncoding: 'ieee-p1363' }, raw);
   } catch { return false; }
 }
