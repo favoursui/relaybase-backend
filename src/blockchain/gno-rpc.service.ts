@@ -18,8 +18,8 @@ const resultsSchema = z.object({
   height: heightSchema,
   results: z.object({ deliver_tx: z.array(txResultSchema).nullish() }),
 });
+const contractEventType = z.enum(['/tm.Event', '/tm.gnoEvent']);
 const eventSchema = z.object({
-  '@type': z.literal('/tm.gnoEvent'),
   type: z.string().min(1),
   pkg_path: z.string().min(1),
   func: z.string().optional(),
@@ -60,7 +60,7 @@ export function decodeBlock(chainId: string, expectedHeight: bigint, rawBlock: u
     const txHash = createHash('sha256').update(bytes).digest('hex').toUpperCase();
     events.forEach((raw, eventIndex) => {
       if (typeof raw !== 'object' || raw === null || !('@type' in raw)) throw new Error('Unexpected ABCI event format');
-      if (raw['@type'] !== '/tm.gnoEvent') return;
+      if (!contractEventType.safeParse(raw['@type']).success) return;
       const event = eventSchema.parse(raw);
       indexed.push({
         chainId, txHash, eventIndex, blockHeight: expectedHeight,

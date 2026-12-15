@@ -18,6 +18,17 @@ describe('Gno block decoding', () => {
     }]);
   });
 
+  it('decodes Onyx contract events in ResponseBase alongside storage events', () => {
+    const onyx = { ...event, '@type': '/tm.Event' };
+    const response = { height: '7', results: { deliver_tx: [
+      { ResponseBase: { Error: null, Events: [{ '@type': '/tm.StorageDepositEvent' }, onyx] } },
+      { ResponseBase: { Error: { '@type': '/std.Error' }, Events: [onyx] } },
+    ] } };
+    expect(decodeBlock(chain, 7n, block, response)).toEqual([
+      expect.objectContaining({ eventIndex: 1, realmPath: event.pkg_path, eventType: event.type, attributes: event.attrs }),
+    ]);
+  });
+
   it('rejects mismatched blocks, chains and result counts', () => {
     expect(() => decodeBlock(chain, 8n, block, results)).toThrow();
     expect(() => decodeBlock('other', 7n, block, results)).toThrow();
