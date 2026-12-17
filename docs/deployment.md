@@ -17,6 +17,7 @@ For a first deploy before the registry is published, use the following backend v
 
 ```dotenv
 NODE_ENV=production
+PORT=3001
 DATABASE_URL=${{Postgres.DATABASE_URL}}
 AUTH_ORIGIN=https://relaybase-orpin.vercel.app
 CORS_ORIGINS=https://relaybase-orpin.vercel.app
@@ -30,7 +31,7 @@ DELIVERY_POLL_MS=2000
 API_DOCS_ENABLED=false
 ```
 
-1. Check `/api/v1/health/ready` on the Railway public domain. This checks database connectivity only.
+1. Match the domain target port to `PORT` (3001 in this example). Confirm `npm run db:deploy` succeeded in the pre-deploy logs. Check `/api/v1/health/ready` on the Railway public domain. This checks database connectivity only.
 2. Set Vercel's production `NEXT_PUBLIC_API_ORIGIN` to the Railway HTTPS origin without a trailing slash or `/api/v1`. Set `NEXT_PUBLIC_GNO_CHAIN_ID=gnoland-1`. Remove any Onyx realm variables and redeploy. Check that the sign-in challenge uses the production origin and mainnet chain ID.
 3. Once the [mainnet](https://docs.gno.land/resources/gnoland-networks/) registry is published, set Railway's `REGISTRY_PATH` to its package path and `INDEXER_START_HEIGHT` to the registry deployment transaction's block height. Enable `INDEXER_ENABLED` on a fresh mainnet database. The first cursor fixes the registry path and starting point. Changing the height later does not rewind it.
 4. Set Vercel's `NEXT_PUBLIC_REGISTRY_PATH` to the same path and redeploy. Only set `NEXT_PUBLIC_DEMO_PATH` if the demo is also published on mainnet. Verify indexing and test delivery with a controlled receiver before opening webhook delivery to users.
