@@ -2,6 +2,7 @@ import { Injectable, Logger, OnApplicationBootstrap, BeforeApplicationShutdown }
 import { ConfigService } from '@nestjs/config';
 import { RegistryService } from '../registry/registry.service';
 import { DeliveryWorkerService } from './delivery-worker.service';
+import { workerError } from '../database/worker-error';
 
 @Injectable()
 export class DeliveryRunnerService implements OnApplicationBootstrap, BeforeApplicationShutdown {
@@ -27,7 +28,7 @@ export class DeliveryRunnerService implements OnApplicationBootstrap, BeforeAppl
     this.timer = setTimeout(() => {
       this.running = this.worker.runOnce(this.config.getOrThrow<string>('GNO_CHAIN_ID'), (check) => this.registry.verify(check))
         .then(() => undefined)
-        .catch(() => { this.logger.error('Delivery runner failed'); })
+        .catch((error: unknown) => { this.logger.error('Delivery runner failed: ' + workerError(error)); })
         .finally(() => {
           this.running = undefined;
           this.schedule(this.config.getOrThrow<number>('DELIVERY_POLL_MS'));

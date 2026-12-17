@@ -4,6 +4,7 @@ import { GnoRpcService } from '../blockchain/gno-rpc.service';
 import { RegistryService } from '../registry/registry.service';
 import { EventRouterService } from '../deliveries/event-router.service';
 import { PrismaService } from '../database/prisma.service';
+import { workerError } from '../database/worker-error';
 
 @Injectable()
 export class IndexerService implements OnApplicationBootstrap, BeforeApplicationShutdown {
@@ -28,7 +29,7 @@ export class IndexerService implements OnApplicationBootstrap, BeforeApplication
     if (this.stopping) return;
     this.timer = setTimeout(() => {
       this.running = this.runBatch().catch((error: unknown) => {
-        this.logger.error('Indexer batch failed: ' + (error instanceof Error ? error.name : 'Unknown error'));
+        this.logger.error('Indexer batch failed: ' + workerError(error));
       }).finally(() => {
         this.running = undefined;
         this.schedule(this.config.getOrThrow<number>('INDEXER_POLL_MS'));
