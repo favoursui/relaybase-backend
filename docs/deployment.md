@@ -11,6 +11,30 @@ Deploy the GitHub backend repository as a new persistent service using its Docke
 
 Redis is optional for the current PostgreSQL queue. Persistent jobs are stored in PostgreSQL, not container storage. The image runs as the unprivileged node user. The Prisma CLI is included for migrations. The resolved dependency lockfile is committed; CI and Docker use npm ci. Shutdown stops the indexer, delivery runner and authentication maintenance before closing the database connection.
 
+## Mainnet rollout
+
+For a first deploy before the registry is published, use the following backend variables in Railway's [Raw Editor](https://docs.railway.com/variables). Match the Postgres service name in the reference and set both origins to the production frontend URL without a trailing slash. Add a fresh `WEBHOOK_ENCRYPTION_KEY` using step 4. Keep that key stable across redeploys so existing webhook credentials remain readable.
+
+```dotenv
+NODE_ENV=production
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+AUTH_ORIGIN=https://relaybase-orpin.vercel.app
+CORS_ORIGINS=https://relaybase-orpin.vercel.app
+GNO_CHAIN_ID=gnoland-1
+GNO_RPC_URL=https://rpc.gno.land:443
+INDEXER_ENABLED=false
+INDEXER_BATCH_SIZE=10
+INDEXER_POLL_MS=3000
+DELIVERY_ENABLED=false
+DELIVERY_POLL_MS=2000
+API_DOCS_ENABLED=false
+```
+
+1. Check `/api/v1/health/ready` on the Railway public domain. This checks database connectivity only.
+2. Set Vercel's production `NEXT_PUBLIC_API_ORIGIN` to the Railway HTTPS origin without a trailing slash or `/api/v1`. Set `NEXT_PUBLIC_GNO_CHAIN_ID=gnoland-1`. Remove any Onyx realm variables and redeploy. Check that the sign-in challenge uses the production origin and mainnet chain ID.
+3. Once the [mainnet](https://docs.gno.land/resources/gnoland-networks/) registry is published, set Railway's `REGISTRY_PATH` to its package path and `INDEXER_START_HEIGHT` to the registry deployment transaction's block height. Enable `INDEXER_ENABLED` on a fresh mainnet database. The first cursor fixes the registry path and starting point. Changing the height later does not rewind it.
+4. Set Vercel's `NEXT_PUBLIC_REGISTRY_PATH` to the same path and redeploy. Only set `NEXT_PUBLIC_DEMO_PATH` if the demo is also published on mainnet. Verify indexing and test delivery with a controlled receiver before opening webhook delivery to users.
+
 ## Smoke tests
 
 - Verify health and readiness.
